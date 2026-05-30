@@ -59,7 +59,7 @@ struct UserTestsView: View {
     @State private var showingModifyError: Bool = false
     @State private var modifyErrorMessage: String = ""
     @State private var testToModify: UserTest?
-
+    @EnvironmentObject var vm: StudyVM
 
 
     
@@ -128,7 +128,9 @@ struct UserTestsView: View {
                 }
             }
 
-            .sheet(isPresented: $showingCreate) {
+            .sheet(isPresented: $showingCreate, onDismiss: {
+                reloadTests()
+            }) {
                 CreateTestView()
                     .interactiveDismissDisabled(true)
             }
@@ -177,6 +179,14 @@ struct UserTestsView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        if currentQuizLanguage.bUserTest {
+                            if currentQuizLanguage.quizFile != "" {
+                                loadQuiz()
+                                vm.selectedLevels.removeAll()
+                                vm.selectedLevels.insert("All Categories")
+                                vm.NumEntries = currentQuizLanguage.sourceLanguageItem.count
+                            }
+                        }
                         showingCreate = true
                     } label: {
                         Label("Create Test", systemImage: "plus")
@@ -213,12 +223,12 @@ struct UserTestsView: View {
         let documents = manager.urls(for: .documentDirectory, in: .userDomainMask)
         let docURL = documents.first!
 
-      //  let url = docURL.appendingPathComponent(test.filename + ".txt")
-        let url = docURL.appendingPathComponent(test.filename)
+        let url = docURL.appendingPathComponent(test.filename + ".txt")
+      //  let url = docURL.appendingPathComponent(test.filename)
         
         if FileManager.default.fileExists(atPath: url.path) {
 
-            print("File is found:", test.filename)
+            print("File is found:", url)
             activeSheet = .export(url)
 
         } else {
@@ -291,6 +301,32 @@ struct UserTestsView: View {
             showingModifyError = true
         }
     }
+    
+    
+    func renameTest(_ test: UserTest, to newName: String) {
+       
+        
+        if LanguageUtility.checkFileExists(fileName: test.filename) {
+            LanguageUtility.saveFileTo(fileName: newName)
+            if LanguageUtility.moveFile() {
+                reloadTests()
+            } else {
+                renameError = RenameError(message: "Rename failed — could not move file.")
+            }
+        } else {
+            renameError = RenameError(message: "Rename failed — original file not found.")
+        }
+    }
+
+    func reloadTests() {
+        let filenames = LanguageUtility.directory()
+        tests = filenames.map { filename in
+            UserTest(
+                name: filename.components(separatedBy: ".").first ?? filename,
+                filename: filename
+            )
+        }
+    }
 
     
 
@@ -315,7 +351,23 @@ struct UserTestsView: View {
         func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
     }
 
-
+    func loadQuiz() {
+        var indexFile:String?
+     //   currentQuizLanguage.sourceLanguage = currentQuizLanguage.orgSourceLanguage
+      //  currentQuizLanguage.targetLanguage = currentQuizLanguage.orgTargetLanguage
+        
+        let bundle = Bundle.main
+        let filePath = bundle.path(forResource: "Languages//index", ofType: "txt")
+        
+        let manager = FileManager.default
+        if let data = manager.contents(atPath: filePath!) {
+            indexFile = String(data: data, encoding: .utf8)
+        }
+        loadLanguageFile(indexFile: indexFile!)
+        
+    }
+    
+    
     
     func runTest(_ test: UserTest) {
         currentQuizLanguage.bUserTest = true
@@ -382,30 +434,7 @@ struct UserTestsView: View {
         
     }
     
-    func renameTest(_ test: UserTest, to newName: String) {
-       
-        
-        if LanguageUtility.checkFileExists(fileName: test.filename) {
-            LanguageUtility.saveFileTo(fileName: newName)
-            if LanguageUtility.moveFile() {
-                reloadTests()
-            } else {
-                renameError = RenameError(message: "Rename failed — could not move file.")
-            }
-        } else {
-            renameError = RenameError(message: "Rename failed — original file not found.")
-        }
-    }
-
-    func reloadTests() {
-        let filenames = LanguageUtility.directory()
-        tests = filenames.map { filename in
-            UserTest(
-                name: filename.components(separatedBy: ".").first ?? filename,
-                filename: filename
-            )
-        }
-    }
+ 
 
 
     

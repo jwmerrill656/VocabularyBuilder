@@ -19,7 +19,7 @@ struct CategorySelectionView: View {
     var body: some View {
         NavigationStack {
             
-            List(items) { item in
+            List(items.sorted { $0.value < $1.value }) { item in
                 Button {
                     toggle(item.value)
                 } label: {

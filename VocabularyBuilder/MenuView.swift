@@ -10,37 +10,76 @@ import SwiftUI
 
 
 struct MenuView: View {
+    @State private var showSettings = false
+    @State private var showHelp = false
+    @State private var showFullHelp = false
+    
     var body: some View {
         VStack(spacing: 24) {
 
             HStack(spacing: 32) {
                 Button {
-                    // action 1
+                    showSettings = true
                 } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 28))
+                    Image(systemName: "gearshape")
+                        .imageScale(.large)
+                        .font(.title2)
                 }
 
                 Button {
-                    // action 2
+                    showFullHelp = true
                 } label: {
-                    Image(systemName: "pencil")
-                        .font(.system(size: 28))
+                    Image(systemName: "questionmark.circle")
+                        .font(.system(.title))
                 }
 
                 Button {
                     // action 3
                 } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 28))
+                    Image(systemName: "text.badge.checkmark")
+                        .font(.system(.title))
                 }
+                Button {
+                    showHelp = true
+                } label: {
+                    Image(systemName: "questionmark.circle")
+                        .font(.system(.title2))
+                }
+
             }
             .padding(.top, 20)
 
             Spacer()
         }
         .padding()
+        .sheet(isPresented: $showSettings) {
+            SettingsView(
+                deleteScores: {
+                    Task { @MainActor in
+                        LanguageUtility.deleteScores()
+                    }
+                },
+                showMarkedEntries: {
+                    Task { @MainActor in
+                        LanguageUtility.showMarkedEntries()
+                    }
+                },
+                deleteMarkedEntries: {
+                    Task { @MainActor in
+                        LanguageUtility.deleteMarkedEntries()
+                    }
+                }
+            )
+        }
+        .sheet(isPresented: $showHelp) {
+            HelpView()
+        }
+        .sheet(isPresented: $showFullHelp) {
+            HelpHomeView()
+        }
     }
+    
+
 
 }
 

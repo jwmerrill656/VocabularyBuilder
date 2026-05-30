@@ -43,6 +43,7 @@ struct StudyView: View {
                 .frame(maxWidth: .infinity, maxHeight: 500.0)
             } else {
              //   List(effectiveIndexes, id: \.self) { index in
+
                 List(Array(effectiveIndexes.enumerated()), id: \.1) { row, index in
                     let source = currentQuizLanguage.sourceLanguageItem[index] ?? ""
                     let target = currentQuizLanguage.targetLanguageItem[index] ?? ""
@@ -51,10 +52,13 @@ struct StudyView: View {
                         selectedIndex = index
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("\(row + 1).  " + LanguageUtility.publishWordVerbose(outString: source))
+//                            Text("\(row + 1).  " + LanguageUtility.publishWordVerbose(outString: source))
+                            Text("\(row + 1).  " + LanguageUtility.publishSourceAndTranslit(itemKey: index, outString: source))
+                            
                             
                             if showTarget {
-                                Text(LanguageUtility.publishWordVerbose(outString: target))
+                                Text("\(row + 1).  " + LanguageUtility.publishTargetAndTranslit(itemKey: index, outString: target))
+                               // Text(LanguageUtility.publishWordVerbose(outString: target))
                                     .foregroundColor(.secondary)
                             }
                         }

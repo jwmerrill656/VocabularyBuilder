@@ -121,7 +121,8 @@ struct ContentView2: View {
     @State private var showMultipleChoiceView = false
     @State private var showMatchingView = false
     @State private var showCategoryView = false
-    @State private var showSettings = false
+//    @State private var showSettings = false
+    @State private var showSheet = false
     @State private var fromLanguage = "None"
     @State private var toLanguage = "English"
     @EnvironmentObject var studyVM: StudyViewModel
@@ -130,7 +131,9 @@ struct ContentView2: View {
     @State private var showingFullText = false
     @State private var showWarning = false
     @State private var warningMessage = ""
+    @State private var showToast = false
    // @State private var currentQuizLanguage = Language(source: "none")
+
 
 
 
@@ -142,195 +145,219 @@ struct ContentView2: View {
     var body: some View {
         NavigationStack {
 
-            VStack(spacing: 28) {
-                
-                // MARK: Title Row
-                HStack {
-                    VStack {
-                        HStack {
-                            Spacer()
-                            Button {
-                                showSettings = true
-                            } label: {
-                                Image(systemName: "gearshape")
-                                    .imageScale(.large)
-                                    .font(.title3)
-                            }
-
-
-                            
+            ScrollView {
+                VStack(spacing: 28) {
                     
-                        }
+                    //            VStack(spacing: 28) {
                     
-                         Spacer()
-                        Text("Language Builder")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-       
-                         
-                    }
-                    .padding(.horizontal)
-                    
-                }
-                // MARK: Swap Translation Direction
-                HStack {
-                    Text("\(fromLanguage) → \(toLanguage)")
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                    
-                    Spacer()
-                    
-                    Image(systemName: "arrow.left.arrow.right")
-                        .font(.title2)
-                        .onTapGesture {
-                            swapLanguages()
-                        }
-                }
-                .padding(.horizontal)
-                
-                // MARK: Vocabulary Tests
-                VStack(alignment: .leading, spacing: 3) {
-                    
-                    Text("Vocabulary Tests")
-                        .font(.headline)
-                        .padding(.horizontal)
-                    
-                 
-               
-                    
-                    GuardedNavButton(
-                        title: "Written Test",
-                        icon: "pencil",
-                        destination: QuizView(),
-                        isLanguageLoaded: currentQuizLanguage.sourceLanguage != "none",
-                        showWarning: $showWarning,
-                        warningMessage: $warningMessage
-                    )
-
-                    GuardedNavButton(
-                        title: "Multiple Choice",
-                        icon: "checkmark.circle",
-                        destination: MultipleChoiceView(),
-                        isLanguageLoaded: currentQuizLanguage.sourceLanguage != "none",
-                        showWarning: $showWarning,
-                        warningMessage: $warningMessage
-                    )
-
-                    GuardedNavButton(
-                        title: "Matching",
-                        icon: "square.grid.2x2",
-                        destination: MatchingView(),
-                        isLanguageLoaded: currentQuizLanguage.sourceLanguage != "none",
-                        showWarning: $showWarning,
-                        warningMessage: $warningMessage
-                    )
-
-                    
-                    
-                    
-//                    TestButton("Matching", "square.grid.2x2")
-                }
-                
-   //  Use to show current select catelgories
-
-                VStack(spacing: 2)
-                {
-                    Text(vm.selectedLevels.isEmpty
-                         ? "All Categories"
-                         : vm.selectedLevels.joined(separator: ", "))
-                    .lineLimit(1)
-                    .popover(isPresented: $showingFullText) {
+                    // MARK: Title Row
+                    HStack {
                         VStack {
-                            Text(vm.selectedLevels.isEmpty
-                                 ? "All Categories"
-                                 : vm.selectedLevels.joined(separator: ", "))
-                            .padding()
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical:  true)                             }
-                        .frame(maxWidth: 300)              // limit width
-                        .background(.ultraThinMaterial)    // beautiful blur
-                        .cornerRadius(16)
-                        .shadow(radius: 10)
-                        //.padding()
-                        .presentationCompactAdaptation(.popover)
-                    }
-                    .onTapGesture {
-                        showingFullText.toggle()
-                    }
-                    
-                    .padding(.horizontal)
-                    Text("\(vm.NumEntries)  Entries")
-                        .font(.footnote)
-                    
-                    NavigationLink (destination:  StudyView(indexes: Array(currentQuiz.levelChoiceEntries.values).sorted())) {
-                        UserButton("Show Vocabulary List")}
-                        .font(.caption2)
-                }
-                // MARK: User Tests
-                VStack(alignment: .center, spacing: 4) {
-                    Text("Create User Tests")
-                        .font(.subheadline)
-                    
-                    UserButton("Random 100 word User Test")
-                        .onTapGesture {
-                            newRandomTest()
+                            
+                            HStack {
+                                Spacer()
+                                Image(systemName: "ellipsis")
+                                    .font(.system(size: 36))
+                                    .padding(.horizontal)
+                                    .onTapGesture {
+                                        showSheet = true
+                                        
+                                    }
+                                    .sheet(isPresented: $showSheet) {
+                                        MenuView()
+                                            .presentationDetents([.medium])   // half-height
+                                    }
+                            }
+                            
+                            Spacer()
+                            Text("Language Builder")
+                                .font(.largeTitle)
+                                .fontWeight(.bold)
+                            
+                            
                         }
+                        .padding(.horizontal)
+                        
+                    }
+                    // MARK: Swap Translation Direction
+                    HStack {
+                        Text("\(fromLanguage) → \(toLanguage)")
+                            .font(.title2)
+                            .fontWeight(.semibold)
+                        
+                        Spacer()
+                        
+                        Image(systemName: "arrow.left.arrow.right")
+                            .font(.title2)
+                            .onTapGesture {
+                                swapLanguages()
+                            }
+                    }
+                    .padding(.horizontal)
+                    
+                    // MARK: Vocabulary Tests
+                    VStack(alignment: .leading, spacing: 3) {
+                        
+                        Text("Vocabulary Tests")
+                            .font(.headline)
+                            .padding(.horizontal)
+                        
+                        
+                        
+                        
+                        GuardedNavButton(
+                            title: "Written Test",
+                            icon: "pencil",
+                            destination: QuizView(),
+                            isLanguageLoaded: currentQuizLanguage.sourceLanguage != "none" && currentQuizLanguage.bInvalidQuiz == false,
+                            showWarning: $showWarning,
+                            warningMessage: $warningMessage
+                        )
+                        
+                        GuardedNavButton(
+                            title: "Multiple Choice",
+                            icon: "checkmark.circle",
+                            destination: MultipleChoiceView(),
+                            isLanguageLoaded: currentQuizLanguage.sourceLanguage != "none" && currentQuizLanguage.bInvalidQuiz == false,
+                            showWarning: $showWarning,
+                            warningMessage: $warningMessage
+                        )
+                        
+                        GuardedNavButton(
+                            title: "Matching",
+                            icon: "square.grid.2x2",
+                            destination: MatchingView(),
+                            isLanguageLoaded: currentQuizLanguage.sourceLanguage != "none" && currentQuizLanguage.bInvalidQuiz == false,
+                            showWarning: $showWarning,
+                            warningMessage: $warningMessage
+                        )
+                        
+                        
+                        
+                        
+                        //                    TestButton("Matching", "square.grid.2x2")
+                    }
+                    
+                    //  Use to show current select catelgories
+                    
+                    VStack(spacing: 2)
+                    {
+                        Text(vm.selectedLevels.isEmpty
+                             ? "All Categories"
+                             : vm.selectedLevels.joined(separator: ", "))
+                        .lineLimit(1)
+                        .popover(isPresented: $showingFullText) {
+                            VStack {
+                                Text(vm.selectedLevels.isEmpty
+                                     ? "All Categories"
+                                     : vm.selectedLevels.joined(separator: ", "))
+                                .padding()
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical:  true)                             }
+                            .frame(maxWidth: 300)              // limit width
+                            .background(.ultraThinMaterial)    // beautiful blur
+                            .cornerRadius(16)
+                            .shadow(radius: 10)
+                            //.padding()
+                            .presentationCompactAdaptation(.popover)
+                        }
+                        .onTapGesture {
+                            showingFullText.toggle()
+                        }
+                        
+                        .padding(.horizontal)
+                        Text("\(vm.NumEntries)  Entries")
+                            .font(.footnote)
+                        
+                        NavigationLink (destination:  StudyView(indexes: Array(currentQuiz.levelChoiceEntries.values).sorted())) {
+                            UserButton("Show Vocabulary List")}
                         .font(.caption2)
-
-                    UserButton("Make Test from User List")
-                        .font(.caption2)
+                    }
+                    // MARK: User Tests
+                    VStack(alignment: .center, spacing: 4) {
+                        Text("Create User Tests")
+                            .font(.subheadline)
+                        ZStack {
+                            VStack {
+                                
+                                UserButton("Random \(currentQuizLanguage.randomTestSize) word User Test")
+                                    .onTapGesture {
+                                        if  currentQuizLanguage.sourceLanguage != "none" {
+                                            newRandomTest()
+                                            showFeedbackToast()
+                                        }
+                                    }
+                                    .font(.caption2)
+                                
+                            }
+                            
+                            if showToast {
+                                Text("Random Test Created")
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 10)
+                                    .background(.thinMaterial)
+                                    .cornerRadius(12)
+                                    .shadow(radius: 4)
+                                    .transition(.opacity)
+                                    .zIndex(1)
+                            }
+                        }
+                        
+                        
+                        UserButton("Make Test from User List")
+                            .font(.caption2)
+                        
+                        
+                        
+                        
+                    }
+                    .padding(.horizontal)
                     
-                   
-
-
+                    //       Spacer()
+                    
+                    // MARK: Bottom Navigation
+                    HStack {
+                        
+                        Button {
+                            showLanguageView = true
+                        } label: {
+                            BottomIcon(title: "Languages", systemImage: "globe")
+                        }
+                        .navigationDestination(isPresented: $showLanguageView) {
+                            LanguageView()
+                        }
+                        
+                        Button {
+                            showCategoryView = true
+                        } label: {
+                            BottomIcon(title: "Categories", systemImage: "square.grid.2x2")
+                        }
+                        
+                        Button {
+                            showUserTestsView = true
+                        } label: {
+                            BottomIcon(title: "User Tests", systemImage: "person.text.rectangle")
+                        }
+                        //                    .navigationDestination(isPresented: $showUserTestsView) {
+                        //                        UserTestsView(isPresented: $showUserTestsView)
+                        //                    }
+                        .navigationDestination(isPresented: $showUserTestsView) {
+                            UserTestsView(
+                                isPresented: $showUserTestsView,
+                                didReturn: $returnedFromUserTests,
+                                returnedString: $returnedString                        )
+                        }
+                        
+                        
+                        
+                        
+                        //  BottomIcon(title: "User Tests", systemImage: "person.text.rectangle")
+                    }
+                    .padding(.bottom, 60)
                 }
-                .padding(.horizontal)
-                
-         //       Spacer()
-                
-                // MARK: Bottom Navigation
-                HStack {
-                    
-                    Button {
-                        showLanguageView = true
-                    } label: {
-                        BottomIcon(title: "Languages", systemImage: "globe")
-                    }
-                    .navigationDestination(isPresented: $showLanguageView) {
-                        LanguageView()
-                    }
-
-                    Button {
-                        showCategoryView = true
-                    } label: {
-                        BottomIcon(title: "Categories", systemImage: "square.grid.2x2")
-                    }
-                    
-                    Button {
-                        showUserTestsView = true
-                    } label: {
-                        BottomIcon(title: "User Tests", systemImage: "person.text.rectangle")
-                    }
-//                    .navigationDestination(isPresented: $showUserTestsView) {
-//                        UserTestsView(isPresented: $showUserTestsView)
-//                    }
-                    .navigationDestination(isPresented: $showUserTestsView) {
-                        UserTestsView(
-                            isPresented: $showUserTestsView,
-                            didReturn: $returnedFromUserTests,
-                            returnedString: $returnedString                        )
-                    }
-
-
-                    
-
-                  //  BottomIcon(title: "User Tests", systemImage: "person.text.rectangle")
-                }
-                .padding(.bottom, 60)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.top, 20)   // <-- EXTRA SAFETY FOR PREVIEW DEVICES
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.top, 20)   // <-- EXTRA SAFETY FOR PREVIEW DEVICES
-
         }
         .alert("Warning", isPresented: $showWarning) {
             Button("OK", role: .cancel) { }
@@ -340,6 +367,8 @@ struct ContentView2: View {
 
 
         .onAppear {
+
+
 
 
             fromLanguage = currentQuizLanguage.sourceLanguage
@@ -397,25 +426,6 @@ struct ContentView2: View {
 //            )
 //        }
         
-        .sheet(isPresented: $showSettings) {
-            SettingsView(
-                deleteScores: {
-                    Task { @MainActor in
-                        LanguageUtility.deleteScores()
-                    }
-                },
-                showMarkedEntries: {
-                    Task { @MainActor in
-                        LanguageUtility.showMarkedEntries()
-                    }
-                },
-                deleteMarkedEntries: {
-                    Task { @MainActor in
-                        LanguageUtility.deleteMarkedEntries()
-                    }
-                }
-            )
-        }
         .onChange(of: showUserTestsView) { oldValue, newValue in
             if oldValue == true && newValue == false {
                // print("Returned string:", returnedString)
@@ -444,6 +454,18 @@ struct ContentView2: View {
 
     }
     
+
+
+    private func showFeedbackToast() {
+        withAnimation {
+            showToast = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            withAnimation {
+                showToast = false
+            }
+        }
+    }
     func handleReturnFromUserTests(userTestName :String) {
         vm.selectedLevels.removeAll()
         vm.selectedLevels.insert(userTestName)
@@ -481,7 +503,11 @@ struct ContentView2: View {
     
     func newRandomTest() {
       
-        var testString:String = currentQuizLanguage.sourceLanguage + ":\(currentQuizLanguage.sourceLanguagePosition):" + currentQuizLanguage.targetLanguage + ":\(currentQuizLanguage.targetLanguagePosition):usertest\n"
+        
+        let englishIndex: Int = LanguageUtility.findEnglishIndex(in: currentQuizLanguage.rawLanguageItem[0]!)
+        // need to force English,  it is the only valid user test target for now
+        var testString:String = currentQuizLanguage.sourceLanguage + ":\(currentQuizLanguage.sourceLanguagePosition):" + currentQuizLanguage.targetLanguage + ":\(englishIndex)" + ":usertest\n"
+//        var testString:String = currentQuizLanguage.sourceLanguage + ":\(currentQuizLanguage.sourceLanguagePosition):" + currentQuizLanguage.targetLanguage + ":\(currentQuizLanguage.targetLanguagePosition):usertest\n"
         //  var index:Int = 0
           var numItems:Int = 0
         let listSize = currentQuizLanguage.randomTestSize
@@ -597,6 +623,10 @@ struct GuardedNavButton<Destination: View>: View {
                     isActive = true
                 } else {
                     warningMessage = "No language loaded."
+                    showWarning = true
+                }
+                if currentQuizLanguage.bInvalidQuiz {
+                    warningMessage = "Invalid Language Combination"
                     showWarning = true
                 }
             } label: {

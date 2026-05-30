@@ -33,6 +33,8 @@ struct UserButtonMatching: View {
 struct MatchingView: View {
     @StateObject private var vm = MatchingViewModel()
     @State private var showSheet = false
+    @Environment(\.dismiss) private var dismiss
+    @State private var showExitConfirm = false
     @EnvironmentObject var studyVM: StudyViewModel
     enum StudyRoute: Hashable {
         case missed
@@ -45,9 +47,16 @@ struct MatchingView: View {
     var body: some View {
         VStack {
             HStack {
-
+                UserButton("Save")
+                    .font(.caption2)
+                    .onTapGesture {
+                        dismiss()
+                    }
+                    .padding(.leading, 20)
                 Spacer()
-                Spacer()
+//
+//                Spacer()
+//                Spacer()
                 Text("Matching")
                     .font(.title)
                     .fontWeight(.bold)
@@ -165,6 +174,24 @@ struct MatchingView: View {
         }
         .task {
 
+        }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    showExitConfirm = true
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+            }
+        }
+        .confirmationDialog(
+            "End Test?",
+            isPresented: $showExitConfirm
+        ) {
+            Button("End Test. Don't Save", role: .destructive) {
+                dismiss()
+            }
         }
         .navigationDestination(item: $route) { route in
             switch route {

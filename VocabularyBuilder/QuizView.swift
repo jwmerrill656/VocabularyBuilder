@@ -113,7 +113,8 @@ struct BottomIcon3: View {
 struct QuizView: View {
     @StateObject private var vm = QuizViewModel()
     @EnvironmentObject var studyVM: StudyViewModel
-
+    @Environment(\.dismiss) private var dismiss
+    @State private var showExitConfirm = false
     @State private var goToMissed = false
 
     @State private var showSheet = false
@@ -139,6 +140,24 @@ struct QuizView: View {
 
           //  VStack(spacing: 5) {
             VStack(spacing:1) {
+                
+//                Button {
+//                  //  if hasUnsavedChanges {
+//                        showExitConfirm = true
+//                //    } else {
+//                //        dismiss()
+//              //      }
+//                } label: {
+//                    Image(systemName: "chevron.left")
+//                }
+//                .confirmationDialog("Lose Quiz Results?", isPresented: $showExitConfirm) {
+//                    Button("Lose Quiz Results", role: .destructive) {
+//                        dismiss()
+//                    }
+//                    Button("Cancel", role: .cancel) { }
+//                }
+
+                
                 HStack {
                     Spacer()
                     Image(systemName: "ellipsis")
@@ -169,9 +188,12 @@ struct QuizView: View {
                 
                 
                 HStack {
-                    UserButton("Restart Quiz")
+                    UserButton("Save Results")
+                        .onTapGesture {
+                            dismiss()
+                        }
                         .padding(.horizontal, 20)
-                    Spacer(minLength: 2)
+                    Spacer(minLength: 4)
                     UserButton("Run Missed")
                         .padding(.horizontal, 20)
                     
@@ -198,7 +220,7 @@ struct QuizView: View {
                         let trimmed = answer.trimmingCharacters(in: .whitespaces)
 
                         if !trimmed.isEmpty {
-                            vm.processResponse(response: trimmed)
+                            vm.processResponse(response: trimmed, bDontKnow: false)
                         } else {
                             status = "Error"
                         }
@@ -260,7 +282,7 @@ struct QuizView: View {
                         title: "I don't know",
                         systemImage: "questionmark.circle",
                         action: {
-                            vm.processResponse(response: "")
+                            vm.processResponse(response: "", bDontKnow: true)
                         }
                     )
                     .padding(.leading, 20)
@@ -268,7 +290,11 @@ struct QuizView: View {
 
                     
                  //   Spacer(minLength: 2)
-                    BottomIcon2(title:"Hint", systemImage:"lightbulb", action: vm.hint)
+                    BottomIcon2(title:"Hint", systemImage:"lightbulb",
+                        action: {
+                        vm.hint()
+                        }
+                    )
                 //    Spacer(minLength: 2)
                     BottomIcon3(title:"Keyboard", systemImage:"keyboard")       .padding(.trailing, 20)
                         .onTapGesture {
@@ -330,6 +356,24 @@ struct QuizView: View {
             }
 
         }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    showExitConfirm = true
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+            }
+        }
+        .confirmationDialog(
+            "End Test?",
+            isPresented: $showExitConfirm
+        ) {
+            Button("End Test. Don't Save", role: .destructive) {
+                dismiss()
+            }
+        }
         .onAppear {
      //       vm.startQuiz(type:.normal)     // or whatever you need to run once
             if !hasLoaded {
@@ -381,11 +425,11 @@ struct QuizView: View {
 class QuizViewModel: ObservableObject {
     @Published var currentValue = "0"
     @Published var numWords = "99"
-    @Published var question = "Question"
-    @Published var score = "100 right, 100 wrong, 100 guesses - 50%"
+    @Published var question = ""
+    @Published var score = "0 right, 0 wrong, 0 guesses - 0%"
     @Published var status = ""
-    @Published var previous = "Previous"
-    @Published var answer = "Answer"
+    @Published var previous = ""
+    @Published var answer = ""
     //   @Published var category = ""
     @Published var statusColor: Color = .primary
     @Published var answerColor: Color = .primary
@@ -451,6 +495,7 @@ class QuizViewModel: ObservableObject {
                             //                                status += ", \(value)"
                             //                            }
                             status += ", " + currentQuizLanguage.levelValue[getCurrentEntry()]!
+                            statusColor = .gray
                             return
                         }
                     }
@@ -458,6 +503,7 @@ class QuizViewModel: ObservableObject {
                 
                 status = "First Character = " + String(firstChar)
                 status += ", " + currentQuizLanguage.levelValue[getCurrentEntry()]!
+                statusColor = .gray
                 
                 //                let dict = currentQuizLanguage.extraLevelValue[getCurrentEntry()]
                 //                for value in dict.values {
@@ -472,9 +518,10 @@ class QuizViewModel: ObservableObject {
     }
     
     
-    func processResponse(response: String) {
+    func processResponse(response: String, bDontKnow: Bool) {
         
         let curLang = currentQuizLanguage
+        
         
         //alert.addAction(guess)
         
@@ -488,8 +535,10 @@ class QuizViewModel: ObservableObject {
         }
         let currentMissed = getCurrentEntry()
         lastEntry = currentMissed
+
         if compareWords(template: curLang.targetLanguageItem[getCurrentEntry()]!, candidate: response, orgCanidate: response) {
             status  = "Right!"
+            statusColor = .green
             currentQuiz.correctAnswers[currentQuiz.rights] = currentMissed  // index is good for correxct also
             currentQuiz.rights += 1
             
@@ -502,11 +551,17 @@ class QuizViewModel: ObservableObject {
             }
             
         } else {
-            
-            status = "Wrong Answer!"
+            if bDontKnow {
+                status = "here's the answer"
+                statusColor = .gray
+            } else {
+                status = "Wrong Answer!"
+                statusColor = .red
+            }
             if  retries > 0 && response != "" {
                 
                 status =  "Wrong, Try again!"
+                statusColor = .brown
                 retries -= 1
                 //  guess.becomeFirstResponder()
                 currentQuiz.guesses += 1
@@ -604,7 +659,8 @@ class QuizViewModel: ObservableObject {
             question = LanguageUtility.publishWordVerbose(outString: curLang.sourceLanguageItem[getCurrentEntry()]!)
         }
         else {
-            question = LanguageUtility.publishWord(outString: curLang.sourceLanguageItem[getCurrentEntry()]!)
+            question = LanguageUtility.publishSourceAndTranslit(itemKey: getCurrentEntry(), outString: curLang.sourceLanguageItem[getCurrentEntry()]!)
+         //   question = LanguageUtility.publishWord(outString: curLang.sourceLanguageItem[getCurrentEntry()]!)
         }
         //answer = ""
         retries = 2
@@ -748,7 +804,8 @@ class QuizViewModel: ObservableObject {
             numWords = String(curLang.numEntries)
         }
         retries = 2
-        question = LanguageUtility.publishWord(outString: currentQuizLanguage.sourceLanguageItem[getCurrentEntry()]!)
+    //    question = LanguageUtility.publishWord(outString: currentQuizLanguage.sourceLanguageItem[getCurrentEntry()]!)
+        question = LanguageUtility.publishSourceAndTranslit(itemKey: getCurrentEntry(), outString: curLang.sourceLanguageItem[getCurrentEntry()]!)
         //   guess.becomeFirstResponder()
         currentIndex = 1
         currentValue = String(currentIndex)

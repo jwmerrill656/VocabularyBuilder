@@ -45,6 +45,8 @@ struct MultipleChoiceView: View {
     @State private var showSheet = false
     @StateObject private var vm = MultipleChoiceViewModel()
     @EnvironmentObject var studyVM: StudyViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var showExitConfirm = false
     enum StudyRoute: Hashable {
         case missed
         case correct
@@ -77,7 +79,7 @@ struct MultipleChoiceView: View {
                     .padding(.horizontal)
                 Spacer()
                 Text("Mutiple Choice")
-                    .font(.largeTitle)
+                    .font(.title)
                     .fontWeight(.bold)
                 Spacer()
                 Text(vm.numWords)
@@ -85,7 +87,14 @@ struct MultipleChoiceView: View {
             }
             Spacer()
             VStack {
-                
+                HStack {
+                    UserButton("Save Results")
+                        .onTapGesture {
+                            dismiss()
+                        }
+                        .padding(.leading, 20)
+                    Spacer()
+                }
                 Spacer()
                 
                 
@@ -167,6 +176,24 @@ struct MultipleChoiceView: View {
         }
         .task {
 
+        }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    showExitConfirm = true
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+            }
+        }
+        .confirmationDialog(
+            "End Test?",
+            isPresented: $showExitConfirm
+        ) {
+            Button("End Test. Don't Save", role: .destructive) {
+                dismiss()
+            }
         }
         .navigationDestination(item: $route) { route in
             switch route {
@@ -352,18 +379,20 @@ class MultipleChoiceViewModel: ObservableObject {
         }
         
         
-        if currentQuizLanguage.bPhonetic && currentQuizLanguage.transLitItem.count > 0 {
-            if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
-                sourceString += "  " + LanguageUtility.publishWord(outString: currentQuizLanguage.transLit2Item[itemKey]!)
-            } else {
-                sourceString += "  " + LanguageUtility.publishWord(outString: currentQuizLanguage.transLitItem[itemKey]!)
-            }
-        } else if currentQuizLanguage.bPhonetic &&  (currentQuizLanguage.sourceLanguage == "Sanskrit"
-                                                     || currentQuizLanguage.sourceLanguage == "Hindi" )  {
-            sourceString += "  " + LanguageUtility.phoneticSanskrit(nativeString: LanguageUtility.publishWord(outString: currentQuizLanguage.sourceLanguageItem[itemKey]!))
-        } else if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
-            sourceString += "  " + LanguageUtility.publishWord(outString: currentQuizLanguage.transLit2Item[itemKey]!)
-        }
+//        if currentQuizLanguage.bPhonetic && currentQuizLanguage.transLitItem.count > 0 {
+//            if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
+//                sourceString += "  " + LanguageUtility.publishWord(outString: currentQuizLanguage.transLit2Item[itemKey]!)
+//            } else {
+//                sourceString += "  " + LanguageUtility.publishWord(outString: currentQuizLanguage.transLitItem[itemKey]!)
+//            }
+//        } else if currentQuizLanguage.bPhonetic &&  (currentQuizLanguage.sourceLanguage == "Sanskrit"
+//                                                     || currentQuizLanguage.sourceLanguage == "Hindi" )  {
+//            sourceString += "  " + LanguageUtility.phoneticSanskrit(nativeString: LanguageUtility.publishWord(outString: currentQuizLanguage.sourceLanguageItem[itemKey]!))
+//        } else if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
+//            sourceString += "  " + LanguageUtility.publishWord(outString: currentQuizLanguage.transLit2Item[itemKey]!)
+//        }
+        
+        sourceString = LanguageUtility.publishSourceAndTranslit(itemKey: itemKey, outString: sourceString)
         question = sourceString
         if (currentQuizLanguage.bVerbose == true) {
             targetString = LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.targetLanguageItem[itemKey]!)

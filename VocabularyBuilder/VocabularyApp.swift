@@ -11,9 +11,54 @@ import SwiftUI
 struct VocabularyBuilderApp: App {
     @StateObject private var studyVM = StudyViewModel()
     @StateObject  var vm = StudyVM()
+    init() {
+        
+        
+        UserDefaults.standard.register(defaults: [
+            "defaultLanguage": "Greek",
+            "randomTestSize": 100,
+            "bPhonetic": false,
+            "bNoVowelMarks": false,
+            "bVerbose": false,
+            "bKana": false,
+            "bRandomOn": true
+        ])
+        // This runs ONCE when the app launches
+        currentQuizLanguage.defaultLanguage =
+            UserDefaults.standard.string(forKey: "defaultLanguage") ?? ""
+
+        currentQuizLanguage.randomTestSize =
+            UserDefaults.standard.integer(forKey: "randomTestSize")
+
+        currentQuizLanguage.bPhonetic =
+            UserDefaults.standard.bool(forKey: "bPhonetic")
+        
+        currentQuizLanguage.bNoVowelMarks =
+            UserDefaults.standard.bool(forKey: "bNoVowelMarks")
+        
+        currentQuizLanguage.bVerbose =
+            UserDefaults.standard.bool(forKey: "bVerbose")
+        
+        currentQuizLanguage.bKana =
+            UserDefaults.standard.bool(forKey: "bKana")
+        
+        currentQuiz.bRandomOn =
+            UserDefaults.standard.bool(forKey: "bRandomOn")
+        
+        
+        if currentQuizLanguage.sourceLanguage == "none" {
+            currentQuizLanguage.sourceLanguage = currentQuizLanguage.defaultLanguage
+            currentQuizLanguage.targetLanguage = "English"
+            ldLanguages(source: currentQuizLanguage.sourceLanguage, target: currentQuizLanguage.targetLanguage)
+//            let items = ldLanguages(source: currentQuizLanguage.sourceLanguage, target: currentQuizLanguage.targetLanguage)
+ //           studyVM.items = items
+        }
+
+    }
     var body: some Scene {
         WindowGroup {
 
+           
             
             if currentQuizLanguage.sourceLanguage != ""  && currentQuizLanguage.targetLanguage != ""  {
                 ContentView2(initialFrom: currentQuizLanguage.sourceLanguage, initialTo: currentQuizLanguage.targetLanguage)
@@ -31,7 +76,9 @@ struct VocabularyBuilderApp: App {
           //  ContentView()
           //  ContentView2(fromLanguage: "Greek", toLanguage: "English")
         }
+
     }
+
 }
 
 
@@ -40,7 +87,7 @@ let currentQuiz = Quiz(random: true )
     
 class Language {
     
-    var defaultLanguage = ""
+    var defaultLanguage:String = "Greek"
     var sourceLanguage:String = ""
     var targetLanguage:String = ""
     var sourceLanguagePosition:Int = 0

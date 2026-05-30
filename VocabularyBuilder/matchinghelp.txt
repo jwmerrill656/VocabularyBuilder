@@ -1,0 +1,65 @@
+		Matching Help
+
+The buttons on the matching quiz are from top to bottom:
+
+Back to main button
+This quits the test. For now the test is finished and cannot be resumed from where it was. Test scores are taken and preserved, however.
+
+Menu ...  Three dots.
+This will be explained below
+
+The current 10 items being tested out of the entire list
+
+score
+the score keeps track of any rights and wrongs even if you don't make all the choices.  If you don't pick some of the choices, those words are discarded in the test.  You don't get them wrong, but they won't come up again in the test.
+
+Total number of items in the test
+
+Clear
+Clears the matching lines, and you can start over.  As long as you have not clicked Check or solve, you start again with no penalty
+
+Check
+Checks entries so far.  The score is tallied. You can't rescore those entries, but you can continue.  If you have completed all the entries it tallies your score.  If you don't hit check, your score is not tallied even if you go to Next. So you will not know what you had right and wrong.  So you must select Check
+
+Next
+Brings up the next 10 words. This does not trigger scoring as mentioned above for Check.
+
+Solve
+Soves the ten words.  If you hit check they will all show correct, but when you hit next, you will get them all wrong because you didn't answer them
+
+
+Ten Words
+The entries to match , source on the left and target on the right.  You make a match by picking one of each.  If you pick a second source without picking a target, that source is still there. This is the same for the target.  You can go in either direction.
+
+
+Add to List
+
+adds this word to the make quiz list that is created on the main screen.
+
+Menu ...
+
+Study List
+
+This brings up a screen that has all of the items in the list for study.  The target can be turned on or off.  When you click on an entry it shows the raw data for that entry.  Some of this data may not make sense to the user.
+
+Missed List
+
+As implied shows all of the entries that were answered incorrectly.  This list works the same as the study list.
+
+Correct List 
+
+As impled shows all of the entries that were answered correctly.  Works the same as the studt list.
+
+Saved List
+
+Shows  all of the items for which click to savle list was performed.  Works the same as the other lists
+
+Scores
+
+Shows all of the scores for this test which have been run.
+
+Help
+
+brings this help up
+
+

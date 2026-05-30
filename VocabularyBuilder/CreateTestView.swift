@@ -7,20 +7,46 @@
 
 import SwiftUI
 
+let UserWordIndex:Int = 99999
+
 struct CreateTestView: View {
+    
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedTab = 0
     @State private var sourceItems: [WordItem] = WordItem.sampleData
     @State private var newTestItems: [WordItem] = []
-
     @State private var selectedItem: WordItem? = nil
     @State private var showingNewEntry = false
     @State private var showCancelConfirm = false
+    @State private var newTestSaved = false
     @State private var searchText = ""
     @State private var currentMatchIndex = 0
-    
+  //  @State private var studyString: String = ""
+   // @State private var testBeingNamed: NewTest?
+    @State private var testBeingNamed: NewTest? = nil
+    @State private var currentNewTest: NewTest?
+    @State private var createError: RenameError?
 
+    
+    let wordItems: [WordItem] =
+            currentQuizLanguage.sourceLanguageItem.keys.sorted().compactMap { key in
+            guard let source = currentQuizLanguage.sourceLanguageItem[key],
+                  let target = currentQuizLanguage.targetLanguageItem[key]
+                else {
+                return nil
+            }
+
+                let notes = currentQuizLanguage.extraLanguageItem[key]
+
+            return WordItem(
+                index: key,
+                source: source,
+                target: target,
+                notes: notes,
+                category: nil
+            )
+        }
 
 
     var body: some View {
@@ -37,7 +63,7 @@ struct CreateTestView: View {
 
                 if selectedTab == 0 {
                     SourceListView(
-                        sourceItems: sourceItems,
+                        sourceItems: wordItems,
                         newTestItems: $newTestItems,
                         searchText: $searchText,
                         currentMatchIndex: $currentMatchIndex
@@ -73,7 +99,9 @@ struct CreateTestView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         saveTest()
-                        dismiss()
+                        if newTestSaved {
+                            dismiss()
+                        }
                     }
                     .disabled(newTestItems.isEmpty)
                 }
@@ -87,15 +115,35 @@ struct CreateTestView: View {
                     }
                 }
             }
+            
+           
+//            .sheet(item: $selectedItem) { item in
+//                WordItemDetailView(item: item)
+//            }
             .sheet(item: $selectedItem) { item in
-                WordItemDetailView(item: item)
+                if item.index == UserWordIndex {
+                    WordItemDetailView(item: item)
+                } else {
+                    DetailView(index: item.index)
+                }
             }
+
             .sheet(isPresented: $showingNewEntry) {
                 NewWordEntryView { newItem in
                     sourceItems.append(newItem)
                     newTestItems.append(newItem)
                 }
             }
+            
+            .sheet(item: $testBeingNamed) { test in
+                NameTestView(
+                    newTestName: test.filename,
+                    onSave: { newName in
+                        makeNewTest(newName: newName)        // now in scope
+                    }
+                )
+            }
+
             .confirmationDialog(
                 "Discard changes?",
                 isPresented: $showCancelConfirm
@@ -112,25 +160,107 @@ struct CreateTestView: View {
         // forward the event to the SourceListView logic
         NotificationCenter.default.post(name: .findNextMatch, object: nil)
     }
-
     
     func saveTest() {
-        // your save logic
+        makeStudyList()
+        currentNewTest = NewTest(filename: "myTest")
+        testBeingNamed = currentNewTest
+      
     }
+    
+
+
+    func makeStudyList() {
+        
+        let englishIndex: Int = LanguageUtility.findEnglishIndex(in: currentQuizLanguage.rawLanguageItem[0]!)
+        // need to force English,  it is the only valid user test target for now
+        
+        studyString = currentQuizLanguage.sourceLanguage + ":\(currentQuizLanguage.sourceLanguagePosition):" + currentQuizLanguage.targetLanguage + ":\(englishIndex)" + ":usertest\n"
+        //  var index:Int = 0
+        var numItems:Int = 0
+        
+        
+        let listSize = newTestItems.count
+        
+        for item in newTestItems {
+            numItems += 1
+            
+            
+            if item.index == UserWordIndex {
+                studyString += "level:"
+                studyString += item.source + ":"
+                studyString += item.target + ":"
+                studyString += "extra"
+            }
+            else {
+                
+                studyString += currentQuizLanguage.rawLanguageItem[item.index]!
+                studyString += ":\(item.index)"
+            }
+            if numItems < listSize {
+                studyString += "\n"
+            }
+            
+        }
+        
+        
+        
+        // setup to save in file
+        print (studyString)  // debug
+        
+        
+ 
+        var directoryArray = [String]()
+        directoryArray = LanguageUtility.directory()
+        for test in directoryArray {
+            print (test)
+        }
+    }
+    
+
+
+
+    
+    func makeNewTest(newName: String ) {
+        
+ 
+        
+        if newName != "" {
+            LanguageUtility.saveFile(fileName: newName)
+            
+
+            LanguageUtility.performWrite(text: studyString)
+         }
+        if LanguageUtility.checkFileExists(fileName: newName) {
+            LanguageUtility.saveFileTo(fileName: newName)
+            dismiss()
+        } else {
+             createError = RenameError(message: "failed — could not create file.")
+            
+        }
+    }
+
+        
+        
 }
+    
+
+    
+    
+
 
 extension WordItem {
     static let sampleData: [WordItem] = [
-        WordItem(source: "こんにちは", target: "Hello", notes: "note", category: "general"),
-        WordItem(source: "ありがとう", target: "Thank you", notes: "note", category: "general"),
-        WordItem(source: "さようなら", target: "Goodbye", notes: "note", category: "general"),
-        WordItem(source: "犬", target: "Dog", notes: "note", category: "general"),
-        WordItem(source: "猫", target: "Cat", notes: "note", category: "general"),
-        WordItem(source: "水", target: "Water", notes: "note", category: "general"),
-        WordItem(source: "火", target: "Fire", notes: "note", category: "general"),
-        WordItem(source: "木", target: "Tree", notes: "note", category: "general"),
-        WordItem(source: "空", target: "Sky", notes: "note", category: "general"),
-        WordItem(source: "山", target: "Mountain", notes: "note", category: "general")
+        WordItem(index: 0,source: "こんにちは", target: "Hello", notes: "note", category: "general"),
+        WordItem(index: 0,source: "ありがとう", target: "Thank you", notes: "note", category: "general"),
+        WordItem(index: 0,source: "さようなら", target: "Goodbye", notes: "note", category: "general"),
+        WordItem(index: 0,source: "犬", target: "Dog", notes: "note", category: "general"),
+        WordItem(index: 0,source: "猫", target: "Cat", notes: "note", category: "general"),
+        WordItem(index: 0,source: "水", target: "Water", notes: "note", category: "general"),
+        WordItem(index: 0,source: "火", target: "Fire", notes: "note", category: "general"),
+        WordItem(index: 0,source: "木", target: "Tree", notes: "note", category: "general"),
+        WordItem(index: 0,source: "空", target: "Sky", notes: "note", category: "general"),
+        WordItem(index: 0,source: "山", target: "Mountain", notes: "note", category: "general")
     ]
 }
 
@@ -207,6 +337,8 @@ struct SourceListView: View {
             proxy.scrollTo(match.element.id, anchor: .center)
         }
     }
+
+
 }
 
 extension Notification.Name {
@@ -224,7 +356,8 @@ extension Notification.Name {
 struct NewTestListView: View {
     @Binding var newTestItems: [WordItem]
     @Binding var selectedItem: WordItem?
-
+ //   @State private var testBeingNamed: newTest?
+    
     var body: some View {
         List {
             if newTestItems.isEmpty {
@@ -248,16 +381,25 @@ struct NewTestListView: View {
                 }
             }
         }
+        
+//        .sheet(testBeingNamed) { test in
+//            NameTestView(test: test) 
+//      }
     }
 }
 
+
 struct WordItem: Identifiable, Hashable {
     let id = UUID()
+    let index: Int
     let source: String
     let target: String
     let notes: String?        // optional extra info
-    let category: String?     // optional grouping
+    let category: String?
+ //   let transliteration: String? // optional grouping
 }
+
+
 
 // MARK: - Detail Sheet Placeholder
 
@@ -292,9 +434,29 @@ struct WordItemDetailView: View {
 
 // MARK: - Add Custom Entry Placeholder
 
+//struct newTest: Identifiable, Hashable {
+//    var id: String { filename }   // filename is unique and stable
+//    let name: String
+//    let filename: String
+//}
+
+
+struct NewTest: Identifiable, Hashable {
+    var id: String { filename }   // filename is unique and stable
+    let filename: String
+}
+
+var studyString: String = ""
+//struct studyString: Identifiable {
+//    let id = UUID()
+//    let contents: String
+//}
+
+
 struct NewWordEntryView: View {
     @Environment(\.dismiss) private var dismiss
 
+    @State private var index = 0
     @State private var source = ""
     @State private var target = ""
     @State private var notes = ""
@@ -318,6 +480,7 @@ struct NewWordEntryView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         let item = WordItem(
+                            index: UserWordIndex,
                             source: source,
                             target: target,
                             notes: notes.isEmpty ? nil : notes,
@@ -331,6 +494,39 @@ struct NewWordEntryView: View {
             }
         }
     }
+}
+
+
+
+struct NameTestView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var newTestName: String
+    let onSave: (String) -> Void
+    
+     
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("New name", text: $newTestName)
+            }
+            .navigationTitle("New Test")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        onSave(newTestName)   // call parent function
+ //                       makeNewTest(newName: newName)
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+    
+    
+    
 }
 
 

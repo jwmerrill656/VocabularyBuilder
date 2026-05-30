@@ -51,6 +51,54 @@ class StudyVM: ObservableObject {
 //    }
 }
 
+//class StudyVM: ObservableObject {
+//
+//    @Published var selectedLevels: Set<String> = []
+//    @Published var filteredItems: [StudyItem] = []
+//    @Published var NumEntries: Int
+//
+//    init() {
+//        NumEntries = 0
+//    }
+//
+//    // MARK: - Use the full dictionary (no filtering)
+//    func useFullDictionary() {
+//        selectedLevels.removeAll()
+//        applyFilter()
+//    }
+//
+//    // MARK: - Select all levels explicitly
+//    func selectAllLevels(_ allLevels: [String]) {
+//        selectedLevels = Set(allLevels)
+//        applyFilter()
+//    }
+//
+//    // MARK: - Rebuild filteredItems based on selectedLevels
+//    func applyFilter() {
+//        // If nothing is selected → use everything
+//        if selectedLevels.isEmpty {
+//            filteredItems = allStudyItems()   // however you load the full list
+//        } else {
+//            filteredItems = allStudyItems().filter { item in
+//                selectedLevels.contains(item.level)
+//            }
+//        }
+//
+//        NumEntries = filteredItems.count
+//    }
+//
+//    // MARK: - Placeholder for your full dictionary source
+//    func allStudyItems() -> [StudyItem] {
+//        // You already have this logic somewhere — this is just a placeholder
+//        return []
+//    }
+//}
+
+
+
+
+
+
 
 //class StudyViewModel: ObservableObject {
 //    @Published var items: [StudyItem] = []

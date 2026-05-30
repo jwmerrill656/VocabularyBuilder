@@ -1,0 +1,79 @@
+		Written Quiz Help
+
+The buttons on the written quiz are from top to bottom:
+
+Back to main button
+This quits the test. For now the quiz is finished and cannot be resumed from where it was. Test scores are taken and preserved howwever.
+
+Menu ...  Three dots.
+This will be explained below
+
+Number of items tested so far
+
+Restart Quiz button 
+just what it says
+
+Run Missed button
+This starts a new test running the items that you missed.  It can nest, running the ones you missed of the ones you missed, and so forth.  This can be useful to test yourself until you get it right.  It will keep running until the wrong answers are all right.
+
+Total number of items in the test
+
+The Word (or phrase, usually word)  that is being tested.
+This in a larger font, so as not to confusel
+
+The input line
+this can be cleared.  usually clicking on it brings up the keyboard.  If not, there is the keyboard button below.  Hit enter to test.
+
+Either Right! or Wrong Answer!
+
+The previous word, so you can check it against the answer
+
+The previous correct answer, in green if you got it right, in red if you got it wrong.
+
+The score, rights, wrongs, guesses (you get three guesses) If the last is wrong that was 2 guesses and one wrong.
+
+I don't know button.  
+rather than just guess three times,  if you don't know it, you can just say so and see the right answer.
+
+Hint button.
+This is only available in some languages.  It might give a hint like verb, noun, or adj. or a passage using the word.
+
+Add to List
+
+adds this word to the make quiz list that is created on the main screen.
+
+Keyboard
+Brings up the keyboard.
+
+Mark for Edit
+
+Not fully immplemented.  Eventually this  will allow the user to flag an entry they know or believe to be wrong for later editing.
+
+
+Menu 
+
+Study List
+
+This brings up a screen that has all of the items in the list for study.  The target can be turned on or off.  When you click on an entry it shows the raw data for that entry.  Some of this data may not make sense to the user.
+
+Missed List
+
+As implied, shows all of the entries that were answered incorrectly.  This list works the same as the study list.
+
+Correct List 
+
+As implied, shows all of the entries that were answered correctly.  Works the same as the study list.
+
+Saved List
+
+Shows  all of the items for which click to save list was performed.  Works the same as the other lists
+
+Scores
+
+Shows all of the scores for this test which have been run.
+
+Help
+
+brings up this help
+
+

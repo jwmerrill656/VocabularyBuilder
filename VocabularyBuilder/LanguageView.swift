@@ -734,168 +734,190 @@ func loadLanguageFile(indexFile: String) {
         
     } else {
         print ("bad file name")
+        currentQuizLanguage.bInvalidQuiz = true
         
         
         
     }
 }
 
-    func prepareQuiz(languageFile :String) {
-         
-           let curLang = currentQuizLanguage
-            
-         //   curLang.sourceLanguagePosition = 1
-         //   curLang.targetLanguagePosition = 2
-            
-            
-            
-            var line:String = ""
-            var snippet:String = ""
-            var levelString:String = ""
-            var levelLine:String = ""
-        
-            
-            curLang.levels.removeAll()
-            curLang.levelCounts.removeAll()
-            curLang.levelStrings.removeAll()
-            curLang.sourceLanguageItem.removeAll()
-            curLang.targetLanguageItem.removeAll()
-            curLang.rawLanguageItem.removeAll()
-            curLang.extraLevelValue.removeAll()
-            curLang.extraLanguageItem.removeAll()
-            curLang.transLitItem.removeAll()
-            curLang.transLit2Item.removeAll()
-            curLang.quizList.removeAll()
-                   
-            var lineNum:Int = 0
-         
-            for _ in 0..<curLang.extraLevels {
-                curLang.extraLevelValue.append([-1 : ""])
+
+func checkLanguageChoiceValidity() {
+    
+    if currentQuizLanguage.sourceLanguage == currentQuizLanguage.targetLanguage {
+        currentQuizLanguage.bInvalidQuiz = true;
+    } else  if currentQuizLanguage.bHasLevels && currentQuizLanguage.selectedItems.count > 0 {
+            if currentQuiz.numEntriesInLevel == 0 {
+                currentQuizLanguage.bInvalidQuiz = true
             }
-            let last = languageFile.count
-            var current:Int = 0
-            for char in languageFile{
-               current += 1
-                if current == last {
-                    line.append(char)
-                }
-               if char == "\n" || current == last {
-                 curLang.rawLanguageItem[lineNum] = line
-                 for i in 0...curLang.maxTargets {
-                        
-                        if let lineIndex = line.firstIndex(of: ":") {
-                            snippet = String(line.prefix(upTo: lineIndex))
-                            line = String(line.suffix(from: lineIndex))
-                            line.removeFirst()
-                      
-                            if curLang.targetLanguagePosition == i {
-                             curLang.targetLanguageItem[lineNum] = snippet
-                            } else if curLang.sourceLanguagePosition == i {
-                             curLang.sourceLanguageItem[lineNum] = snippet
-                            } else if curLang.levelPosition == i {
-                                var index:Int = 0
-                                var bMoreLevelItems:Bool = true
-                                curLang.rawLevel[lineNum] = snippet
-                                while bMoreLevelItems {
-                                    if let levelIndex = snippet.firstIndex(of: "|") {
-                                        levelString = String(snippet.prefix(upTo: levelIndex))
-                                        levelLine = String(snippet.suffix(from: levelIndex))
-                                        levelLine.removeFirst()
-                                        
-                                        if let _ = curLang.levels.firstIndex(of: levelString) {
-                                            if let _ = curLang.levelCounts[levelString] {
-                                                curLang.levelCounts[levelString] = curLang.levelCounts[levelString]! + 1
-                                            }
-                                        } else {
-                                            curLang.levels.append(levelString)
-                                            curLang.levelCounts[levelString] = 1
+        
+    }
+}
+
+
+
+func prepareQuiz(languageFile :String) {
+     
+       let curLang = currentQuizLanguage
+        
+     //   curLang.sourceLanguagePosition = 1
+     //   curLang.targetLanguagePosition = 2
+        
+        
+        
+        var line:String = ""
+        var snippet:String = ""
+        var levelString:String = ""
+        var levelLine:String = ""
+    
+        
+        curLang.levels.removeAll()
+        curLang.levelCounts.removeAll()
+        curLang.levelStrings.removeAll()
+        curLang.sourceLanguageItem.removeAll()
+        curLang.targetLanguageItem.removeAll()
+        curLang.rawLanguageItem.removeAll()
+        curLang.extraLevelValue.removeAll()
+        curLang.extraLanguageItem.removeAll()
+        curLang.transLitItem.removeAll()
+        curLang.transLit2Item.removeAll()
+        curLang.quizList.removeAll()
+               
+        var lineNum:Int = 0
+     
+        for _ in 0..<curLang.extraLevels {
+            curLang.extraLevelValue.append([-1 : ""])
+        }
+        let last = languageFile.count
+        var current:Int = 0
+        for char in languageFile{
+           current += 1
+            if current == last {
+                line.append(char)
+            }
+           if char == "\n" || current == last {
+             curLang.rawLanguageItem[lineNum] = line
+             for i in 0...curLang.maxTargets {
+                    
+                    if let lineIndex = line.firstIndex(of: ":") {
+                        snippet = String(line.prefix(upTo: lineIndex))
+                        line = String(line.suffix(from: lineIndex))
+                        line.removeFirst()
+                  
+                        if curLang.targetLanguagePosition == i {
+                         curLang.targetLanguageItem[lineNum] = snippet
+                        } else if curLang.sourceLanguagePosition == i {
+                         curLang.sourceLanguageItem[lineNum] = snippet
+                        } else if curLang.levelPosition == i {
+                            var index:Int = 0
+                            var bMoreLevelItems:Bool = true
+                            curLang.rawLevel[lineNum] = snippet
+                            while bMoreLevelItems {
+                                if let levelIndex = snippet.firstIndex(of: "|") {
+                                    levelString = String(snippet.prefix(upTo: levelIndex))
+                                    levelLine = String(snippet.suffix(from: levelIndex))
+                                    levelLine.removeFirst()
+                                    
+                                    if let _ = curLang.levels.firstIndex(of: levelString) {
+                                        if let _ = curLang.levelCounts[levelString] {
+                                            curLang.levelCounts[levelString] = curLang.levelCounts[levelString]! + 1
                                         }
-                                      //  curLang.extraLevelValue[lineNum][index] = levelString
-                                        if levelString != "" {
-                                            curLang.extraLevelValue[index][lineNum] = levelString
-                                        }
-                                        if index == 0 {
-                                            curLang.levelValue[lineNum] = levelString
-                                        }
-                                        snippet = levelLine
-                                        index += 1
-                                         
                                     } else {
-                                        if index == 0 {
-                                            levelLine = snippet
-                                        }
-                                        if let _ = curLang.levels.firstIndex(of: levelLine) {
-                                            if let _ = curLang.levelCounts[levelLine] {
-                                                curLang.levelCounts[levelLine] = curLang.levelCounts[levelLine]! + 1
-                                            }
-                                        } else {
-                                            curLang.levels.append(levelLine)
-                                            curLang.levelCounts[levelLine] = 1
-                                        }
-                                      //  curLang.extraLevelValue[index] = levelLine
-                                        curLang.levelValue[lineNum] = levelLine
-                                        index += 1
-                                        snippet = levelLine
-                                        if let _ = snippet.firstIndex(of: "|") {
-                                        } else {
-                                            bMoreLevelItems = false
-                                        }
-                                        
+                                        curLang.levels.append(levelString)
+                                        curLang.levelCounts[levelString] = 1
                                     }
-                 
-                                
+                                  //  curLang.extraLevelValue[lineNum][index] = levelString
+                                    if levelString != "" {
+                                        curLang.extraLevelValue[index][lineNum] = levelString
+                                    }
+                                    if index == 0 {
+                                        curLang.levelValue[lineNum] = levelString
+                                    }
+                                    snippet = levelLine
+                                    index += 1
+                                     
+                                } else {
+                                    if index == 0 {
+                                        levelLine = snippet
+                                    }
+                                    if let _ = curLang.levels.firstIndex(of: levelLine) {
+                                        if let _ = curLang.levelCounts[levelLine] {
+                                            curLang.levelCounts[levelLine] = curLang.levelCounts[levelLine]! + 1
+                                        }
+                                    } else {
+                                        curLang.levels.append(levelLine)
+                                        curLang.levelCounts[levelLine] = 1
+                                    }
+                                  //  curLang.extraLevelValue[index] = levelLine
+                                    curLang.levelValue[lineNum] = levelLine
+                                    index += 1
+                                    snippet = levelLine
+                                    if let _ = snippet.firstIndex(of: "|") {
+                                    } else {
+                                        bMoreLevelItems = false
+                                    }
+                                    
                                 }
-                            } else if curLang.extraPosition == i {
-                                curLang.extraLanguageItem[lineNum] = snippet
-                            } else if  i > 0 && curLang.transLitPosition == i {
-                                curLang.transLitItem[lineNum] = snippet
-                            } else if  i > 0 && curLang.transLitPosition2 == i {
-                                curLang.transLit2Item[lineNum] = snippet
-                            }
+             
                             
-                        } else {
-                            if curLang.sourceLanguagePosition == i {
-                             curLang.sourceLanguageItem[lineNum] = line
-                            } else if curLang.targetLanguagePosition == i {
-                             curLang.targetLanguageItem[lineNum] = line
-                            } else if curLang.extraPosition == i {
-                                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                                if trimmed != "" {
-                                   curLang.extraLanguageItem[lineNum] = line
-                                }
-                            } else if  i > 0 && curLang.transLitPosition == i {
-                               curLang.transLitItem[lineNum] = line
-                            } else if  i > 0 && curLang.transLitPosition2 == i {
-                               curLang.transLit2Item[lineNum] = line
                             }
-                            line = ""
+                        } else if curLang.extraPosition == i {
+                            curLang.extraLanguageItem[lineNum] = snippet
+                        } else if  i > 0 && curLang.transLitPosition == i {
+                            curLang.transLitItem[lineNum] = snippet
+                        } else if  i > 0 && curLang.transLitPosition2 == i {
+                            curLang.transLit2Item[lineNum] = snippet
                         }
                         
-                    
-                    
-
+                    } else {
+                        if curLang.sourceLanguagePosition == i {
+                         curLang.sourceLanguageItem[lineNum] = line
+                        } else if curLang.targetLanguagePosition == i {
+                         curLang.targetLanguageItem[lineNum] = line
+                        } else if curLang.extraPosition == i {
+                            let trimmed = line.trimmingCharacters(in: .whitespaces)
+                            if trimmed != "" {
+                               curLang.extraLanguageItem[lineNum] = line
+                            }
+                        } else if  i > 0 && curLang.transLitPosition == i {
+                           curLang.transLitItem[lineNum] = line
+                        } else if  i > 0 && curLang.transLitPosition2 == i {
+                           curLang.transLit2Item[lineNum] = line
+                        }
+                        line = ""
                     }
-                    line = ""
-                    lineNum += 1;
-                } else {
-                    line.append(char)
+                    
+                
+                
+
                 }
-                
-                
-                
+                line = ""
+                lineNum += 1;
+            } else {
+                line.append(char)
             }
-        curLang.numEntries = lineNum
-        
-        if curLang.bHasLevels {
-            for levelVal in curLang.levels {
-                curLang.levelStrings[levelVal] = String(curLang.levelCounts[levelVal]!)
-            }
+            
+            
+            
         }
+    curLang.numEntries = lineNum
+    
+    if curLang.bHasLevels {
+        for levelVal in curLang.levels {
+            curLang.levelStrings[levelVal] = String(curLang.levelCounts[levelVal]!)
+        }
+    }
+    
+    
+    curLang.localCounter.setBoundarySize(boundarySize: lineNum )
+    
+    checkLanguageChoiceValidity()
+    if(currentQuizLanguage.bInvalidQuiz) {
+        print ("Invalid quiz")
+    }
         
-        
-        curLang.localCounter.setBoundarySize(boundarySize: lineNum )
-         
-     }
+     
+ }
 
     
 

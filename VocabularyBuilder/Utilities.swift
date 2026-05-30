@@ -214,6 +214,56 @@ struct LanguageUtility {
         return publishString
     }
     
+    static func publishSourceAndTranslit(itemKey: Int, outString: String) -> String {
+        
+        var publishString:String = outString
+        
+        if currentQuizLanguage.sourceLanguage == "English" {
+            return LanguageUtility.publishWordVerbose(outString: publishString)
+        }
+        
+        if currentQuizLanguage.bPhonetic && currentQuizLanguage.transLitItem.count > 0 {
+            if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
+                publishString += "  " + LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.transLit2Item[itemKey]!)
+            } else {
+                publishString += "  " + LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.transLitItem[itemKey]!)
+            }
+        } else if currentQuizLanguage.bPhonetic &&  (currentQuizLanguage.sourceLanguage == "Sanskrit"
+                                                     || currentQuizLanguage.sourceLanguage == "Hindi" )  {
+            publishString += "  " + LanguageUtility.phoneticSanskrit(nativeString: LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.sourceLanguageItem[itemKey]!))
+        } else if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
+            publishString += "  " + LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.transLit2Item[itemKey]!)
+        }
+        
+        return LanguageUtility.publishWordVerbose(outString: publishString)
+    }
+    
+    static func publishTargetAndTranslit(itemKey: Int, outString: String) -> String {
+        
+        var publishString:String = outString
+        
+        if currentQuizLanguage.targetLanguage == "English" {
+            return LanguageUtility.publishWordVerbose(outString: publishString)
+        }
+        
+        if currentQuizLanguage.bPhonetic && currentQuizLanguage.transLitItem.count > 0 {
+            if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
+                publishString += "  " + LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.transLit2Item[itemKey]!)
+            } else {
+                publishString += "  " + LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.transLitItem[itemKey]!)
+            }
+        } else if currentQuizLanguage.bPhonetic &&  (currentQuizLanguage.sourceLanguage == "Sanskrit"
+                                                     || currentQuizLanguage.sourceLanguage == "Hindi" )  {
+            publishString += "  " + LanguageUtility.phoneticSanskrit(nativeString: LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.sourceLanguageItem[itemKey]!))
+        } else if currentQuizLanguage.bKana  &&  currentQuizLanguage.transLit2Item.count > 0 {
+            publishString += "  " + LanguageUtility.publishWordVerbose(outString: currentQuizLanguage.transLit2Item[itemKey]!)
+        }
+        return LanguageUtility.publishWordVerbose(outString: publishString)
+    }
+    
+    
+    
+    
     static func findKeyForValue(value: Int, dictionary: [Int : Int]) ->Int?
     {
         for (key, val) in dictionary {
@@ -489,6 +539,20 @@ struct LanguageUtility {
         return tempScore
     }
     
+    static func findEnglishIndex(in text: String) -> Int {
+        // Find where "English" starts
+        guard let englishRange = text.range(of: "English") else {
+            // If "English" isn't found, count all colons
+            return text.filter { $0 == ":" }.count
+        }
+
+        // Take everything before "English"
+        let beforeEnglish = text[..<englishRange.lowerBound]
+
+        // Count ':' in that slice
+        return beforeEnglish.filter { $0 == ":" }.count
+    }
+    
     static func directory() -> [String]{
         let fileManager = FileManager.default
         let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -584,6 +648,7 @@ struct LanguageUtility {
         return false
     }
     
+   
     
     
     static func saveStatFile(fileName: String) {

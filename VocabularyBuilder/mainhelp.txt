@@ -1,0 +1,69 @@
+          Overview
+
+The langbuild application (language builder or language skill builder) is designed to help you with your vocabulary with different languages.  It features in particular ancient classical languages, but it also includes many modern languages.  It is intended to help in reading vocabulary in particular as opposed to speaking or colloquial vocabulary. Although it is similar to some other flashcard-like language tools, it is unique in many ways.  It is not designed to keep track of the user's progress other than provide scores and methods for the user to create their own tests. There are many features of the application.  This help will give a basic outline and provide a quick guide to using these features.
+
+       The Main screen
+
+The Main screen has the following buttons and indicators.
+
+	User Menu
+
+The user menu is accessed by clicking on the three dots at the right top of the screen.
+The menu contains:
+
+	Language
+
+This brings up the Language choice screen.  This screen has two scrolling lists of language pairs.  The user chooses a source and a target language.  In almost all cases, English should be the target.  The only exception is the modern romance languages which can source and target each other.  Since the source and target can be swapped English could serve as the source for all the languages.
+When the source and target are chosen the user must click on the button "Choose Source and Target" to actually make the choice.  This keeps them from making a possible unwanted source. If an invalid pair is chosen, this will be manifest when a test attempt is made.
+
+	Settings
+
+This screen contains global application settings.
+
+Random is the usual choice. Otherwise the test will be run the same every time. This is really only useful in debugging the language lists.
+
+Show Phonetic enables english phonetic readins for Japanese, Chinese, Sanskrit, and Syriac
+
+Ignore vowel markers (diacritics) allows the user in some languages to input letters without diacritics and get a correct answer.
+
+The special phonetic setting allows Kana to be displayed in answers and in Multiple Choice and Matching tests.
+
+Random Size Test   lets the user pick a size for a small random test as explained for that main screen button.
+
+The next section allows the user to pick a default language,  which will be set when the app is started after shutting down.
+
+The next buttons have not been fully implemented.
+
+
+	Categories
+
+This brings up a screen which lets the user pick some different pre-defined subsets in the language.  Some of these categories have obscure values  which might have something to do with their source.  The categories can be additive or intersected since some categories overlap.  Multiple categories may be selected.
+
+	User Tests
+
+As implied, these are user created subtests. There are three kinds.
+1. A random test which is created by the user clicking the random button on the screen.  A test is created of the random number of items from the current language list.  The test can be renamed later under User Tests to retain it for later use if desired.  Otherwise it will be overwritten when a new random test is created.
+2. A make quiz list.  This list is assembled by the user as they are testing.  It can be used to make a list of items that they woudl like to go over later.  Like the random test it can be renamed to retain.
+3. A User Test created by selecting create user test on the User Test Screen.  This takes the user to a new screen where they can pick words from the entire language word list and create their own test.  This list creater lets the user do a search of the language data base to assemble the list.  The list is named and retained as long as the user needs.  A possible use might be to select a list of words currently used as the weekly vocabulary in a class, or the words from a book they are reading.
+
+All of these user tests are subtests and don't include some of the features of the main tests like support for phonetic values.  Also subtests cannot be created from User Tests.
+
+There is a  4th kind of test.  These can be downloaded externally, but the explanation of this method is not included here.
+
+		Three Main Test Buttons
+
+	Written Quiz
+
+	This Test is the most like a flashcard test.  The main advantage over a flashcard system is that it is a real test and does not simply ask you whether you got the answer right.  It tests you.  It gives you three tries to type a correct answer.  The disadvantage to this is that it cannot know of all possible correct answers, although it does try. Making more possible right answers is an ongoing feature of the application.  Even though there can be many answers, always making all of them be correct can dilute the power of the test. Every possible synonym in the target language could confuse the ability of the test to focus on a specific meaning. This means guess at that meaning.  So the three attempts can be useful.  The details of the Written Quiz is contained in the writen quiz help
+
+	Multiple Choice
+
+	This test is just as implied.  The multiple choice is a much easier test than the written quiz, so this and the matching quiz are better tests for begginers in the language.  Help is supplied on the Mulitple Choice page.
+
+	Matching
+
+	The Matching quiz lets the user match ten items in the languages with the ten different target answers.  It is slightly more  difficult than the multiple choice test.  Again, help is supplied on the page.
+
+	Make Quiz list button creates a test of the items the user has previously picked in the tests, then resets the list.
+
+	New Random test does as implied makes a new random user test in this language.

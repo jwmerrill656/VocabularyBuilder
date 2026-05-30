@@ -1,0 +1,59 @@
+		Multiple Choice Help
+
+The buttons on the multiple choice quiz are from top to bottom:
+
+Back to main button
+This quits the test. For now the test is finished and cannot be resumed from where it was. Test scores are taken and preserved however.
+
+Menu ...  Three dots.
+This will be explained below
+
+Number of items tested so far
+
+Total number of items in the test
+
+The Word (or phrase, usually word)  that is being tested.
+This is in a larger font, so as not to confuse.
+
+There are four choices.  If you click on the correct answer it turns green.  If you click on it again you go to the next word. This is the same as clicking on Next below.
+If you click on the wrong answer it turns red and you are scored with a wrong answer.  You can still keep clicking on answers until you get the correct one, so that you can know what the correct answer is.
+
+Add to List
+
+adds this word to the make quiz list that is created on the main screen.
+
+Next
+
+goes to the next word
+
+Score 
+
+Rights wrongs, percent right
+
+Menu 
+
+Study List
+
+This brings up a screen that has all of the items in the list for study.  The target can be turned on or off.  When you click on an entry it shows the raw data for that entry.  Some of this data may not make sense to the user.
+
+Missed List
+
+As implied shows all of the entries that were answered incorrectly.  This list works the same as the study list.
+
+Correct List 
+
+As implied, shows all of the entries that were answered correctly.  Works the same as the studt list.
+
+Saved List
+
+Shows  all of the items for which click to save list was performed.  Works the same as the other lists
+
+Scores
+
+Shows all of the scores for this test which have been run.
+
+Help
+
+brings up this help
+
+
